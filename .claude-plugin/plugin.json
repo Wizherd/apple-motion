@@ -1,0 +1,9 @@
+{
+  "name": "apple-motion",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Teaches Claude to make web apps move like Apple's: springs, switches, sliders, liquid glass and soft shadows",
+  "author": {
+    "name": "Wizherd"
+  }
+}

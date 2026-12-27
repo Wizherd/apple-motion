@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>apple-motion</title>
+<link rel="stylesheet" href="../skills/apple-motion/motion.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--am-ground);color:var(--am-ink);font:17px/1.35 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:64px 20px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+h1{grid-column:1/-1;font-size:40px;font-weight:600;letter-spacing:-.025em;margin:0 0 8px}.am-card{padding:20px;border:0;font:inherit;color:inherit;text-align:left}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:48px}.pic{position:relative;min-height:300px;border-radius:22px;corner-shape:squircle;background:url(night.jpg) center/cover;display:flex;gap:20px;align-items:center;justify-content:center}
+#album{padding:0;overflow:hidden;cursor:pointer}#album img{display:block;width:100%;height:210px;object-fit:cover}#album span{display:block;padding:16px 20px}#g{width:210px;height:130px}
+.go{border:0;border-radius:26px;height:52px;background:var(--am-tint);color:#fff;font:600 17px -apple-system,system-ui;cursor:pointer}.close{position:absolute;right:20px;top:20px;width:48px;height:48px;border:0;border-radius:24px;color:#fff;font-size:20px;cursor:pointer}#page img{display:block;width:100%;height:62vh;object-fit:cover}#page h2{font-size:34px;letter-spacing:-.022em;margin:28px 24px 0}
+</style>
+<main>
+<h1>Touch everything</h1>
+<div class="am-card"><label class="row">Wi-Fi <button class="am-switch" role="switch" aria-checked="true" aria-label="Wi-Fi" id="wifi"></button></label><label class="row">Bluetooth <button class="am-switch" role="switch" aria-checked="false" aria-label="Bluetooth"></button></label>
+<div class="row">Brightness <span id="n">40%</span></div><div class="am-slider" role="slider" tabindex="0" aria-valuenow="40" aria-label="Brightness" id="br"></div></div>
+<div class="pic"><div class="am-capsule" role="slider" tabindex="0" aria-orientation="vertical" aria-valuenow="60" aria-label="Brightness" id="c1"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/></svg></div>
+<div class="am-capsule" role="slider" tabindex="0" aria-orientation="vertical" aria-valuenow="35" aria-label="Volume" style="color:#22b8f0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.6v4.8h3.3l4.7 3.9V5.7L6.8 9.6z" fill="currentColor"/><path d="M14.5 9.3a4 4 0 0 1 0 5.4M17 7a7.3 7.3 0 0 1 0 10"/></svg></div></div>
+<button class="am-card am-press" id="album" data-am-open="#page"><img src="warm.jpg" alt=""><span><b>Slow Tide</b><br>Low Water</span></button>
+<div class="pic" style="background-image:url(mint.jpg)"><div class="am-glass" id="g"></div></div>
+<button class="go am-press" style="grid-column:1/-1">Press me</button>
+</main>
+<div class="am-panel" id="page"><img src="warm.jpg" alt=""><button class="close am-glass am-press" data-am-close aria-label="Close">✕</button><h2>Slow Tide</h2></div>
+<script type="module">
+import { start } from '../skills/apple-motion/motion.js'; import { glass } from '../skills/apple-motion/glass.js';
+start(); document.querySelectorAll('.am-glass').forEach(e => glass(e)); document.getElementById('br').addEventListener('change', e => { document.getElementById('n').textContent = e.detail.value + '%'; });
+</script></html>

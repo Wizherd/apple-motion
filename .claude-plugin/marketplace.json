@@ -1,0 +1,16 @@
+{
+  "name": "apple-motion",
+  "owner": {
+    "name": "Wizherd"
+  },
+  "plugins": [
+    {
+      "name": "apple-motion",
+      "source": "./",
+      "description": "Apple-style motion, glass and shadows for anything Claude builds"
+    }
+  ],
+  "metadata": {
+    "description": "Apple's motion as a skill for Claude"
+  }
+}
