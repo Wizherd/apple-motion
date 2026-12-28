@@ -115,9 +115,56 @@ export function opens(card, panel) {
   return { show, hide };
 }
 
+// A colour picker for one product. The ring slides to the new colour, the new ground spreads from behind the product, and the picture changes places.
+// <div class="am-stage"><h1 class="am-title">Lounge</h1><img class="am-subject" src="cognac.webp" alt="Lounge chair in cognac leather">
+//   <div class="am-swatches" role="radiogroup" aria-label="Leather"><button role="radio" aria-checked="true" aria-label="Cognac" style="--c:#b4602f" data-src="cognac.webp" data-alt="Lounge chair in cognac leather" data-ground="#f3d9c2, #cf9a70"></button> …</div></div>
+// With pictures of a full turn (data-turn="cognac/{}.webp" data-frames="72"), the product turns round and changes colour while its back is to you.
+// If 000 is not straight on, say which picture hides the colour best: data-back="30" on .am-swatches. Without it, half way round.
+export function picker(group) {
+  if (group.amReady) return; group.amReady = true;
+  const stage = group.closest('.am-stage'), subject = stage.querySelector('.am-subject'), all = [...group.querySelectorAll('[role=radio]')];
+  const paint = b => { const [light, deep = light] = b.dataset.ground.split(/,(?![^(]*\))/); return `radial-gradient(90% 100% at 50% 30%, ${light}, ${deep})`; };
+  const ground = document.createElement('div'); ground.className = 'am-ground'; stage.prepend(ground); let top = ground;
+  const ring = document.createElement('i'); ring.className = 'am-ring'; group.append(ring);
+  const at = spring(0, x => { ring.style.transform = `translateX(${x}px)`; }, { response: 0.34 }), spot = b => b.offsetLeft + b.offsetWidth / 2;
+  let now = Math.max(0, all.findIndex(b => b.getAttribute('aria-checked') === 'true'));
+  const file = (b, i) => b.dataset.turn.replace('{}', String(i).padStart(3, '0')), turns = all.every(b => b.dataset.turn && b.dataset.frames), film = all.map(() => null);
+  const load = i => film[i] ??= Array.from({ length: +all[i].dataset.frames }, (_, k) => { const m = new Image(); m.fetchPriority = 'low'; m.src = file(all[i], k); return m; });
+  subject.decoding = 'sync';   // no blank frame while a new picture is decoded
+  ground.style.background = paint(all[now]); at.set(spot(all[now])); all.forEach((b, i) => { b.tabIndex = i === now ? 0 : -1; new Image().src = b.dataset.src || file(b, 0); }); if (turns) (window.requestIdleCallback || setTimeout)(() => all.forEach((_, i) => load(i)));
+  // Every change gets its own layer of ground, so one that is still spreading is never cut short.
+  const flood = b => { const layer = document.createElement('div'); layer.className = 'am-ground'; layer.style.background = paint(b); top.after(layer); top = layer;
+    const cover = u => { const r = u * 1.15 * Math.hypot(stage.offsetWidth, stage.offsetHeight); layer.style.maskImage = `radial-gradient(circle at 50% 58%, #000 ${Math.max(0, r - 160)}px, transparent ${r}px)`; };
+    spring(0, cover, { response: 0.95 }).set(0).to(1, { onRest() { ground.style.background = layer.style.background; if (top === layer) top = ground; layer.remove(); } }); };
+  // Where a picture stands decides how solid it is, so it can be turned round half way without a jump.
+  const put = (el, x) => { el.style.translate = `${x}px 0`; el.style.opacity = clamp(1.7 - 2 * Math.abs(x) / (stage.offsetWidth * 0.62)); };
+  const slide = spring(0, x => put(subject, x), { response: 0.62 }), leaving = new Map();
+  const swap = (i, was, way) => { const b = all[i], far = stage.offsetWidth * 0.62 * way, old = subject.cloneNode(), out = spring(slide.value, x => put(old, x), { response: 0.62 });
+    old.removeAttribute('id'); old.alt = ''; subject.after(old); const back = leaving.get(i), x = back ? back.out.value : far, velocity = back ? back.out.velocity : 0;
+    if (back) { back.out.set(x); back.old.remove(); leaving.delete(i); }
+    leaving.set(was, { old, out }); out.to(-far, { velocity: slide.velocity, onRest() { old.remove(); if (leaving.get(was)?.old === old) leaving.delete(was); } });
+    subject.src = b.dataset.src || file(b, 0); subject.alt = b.dataset.alt || subject.alt; slide.set(x).to(0, { velocity, onRest() { subject.style.translate = ''; subject.style.opacity = ''; } }); };
+  // The turn is one spring, counted in whole turns. A new colour never restarts it: the product keeps its angle and speed, and changes colour the next time its back comes round.
+  // Go back to the colour that is still showing and it turns back, without a change.
+  const back = turns ? (+group.dataset.back || +all[0].dataset.frames / 2) / +all[0].dataset.frames : 0.5, ready = i => film[i]?.every(m => m.complete && m.naturalWidth);
+  let shown = now, flip = Infinity;
+  const angle = spring(0, a => { if (a >= flip) { shown = now; flip = Infinity; } const set = film[shown], n = set?.length, m = set?.[((Math.round(a * n) % n) + n) % n]; if (m?.complete && m.naturalWidth) subject.src = m.src; }, { response: 1.5, damping: 0.9 });
+  const turn = i => { subject.alt = all[i].dataset.alt || subject.alt;
+    if (i === shown) { flip = Infinity; angle.to(Math.round(landing(angle.value, angle.velocity))); }
+    else { flip = Math.floor(angle.value - back + 1) + back; angle.to(Math.round(flip + 1 - back)); } };
+  const pick = i => { if (i === now) return; const b = all[i], was = now; now = i; all.forEach((x, k) => { x.setAttribute('aria-checked', k === i); x.tabIndex = k === i ? 0 : -1; }); at.to(spot(b));
+    flood(b); if (turns && ready(was) && ready(i)) turn(i);
+    else { swap(i, was, i > was ? 1 : -1); shown = i; flip = Infinity; angle.set(0); }   // the turn has not loaded yet: change places instead
+     tell(group, { index: i, name: b.getAttribute('aria-label') }); };
+  all.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+  group.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const i = (now + d + all.length) % all.length; pick(i); all[i].focus(); } });
+  new ResizeObserver(() => at.set(spot(all[now]))).observe(group);
+}
+
 // Wire up everything on the page. Safe to call again after adding more.
 export function start(root = document) {
   root.querySelectorAll('.am-switch').forEach(toggle);
   root.querySelectorAll('.am-slider, .am-capsule').forEach(slider);
+  root.querySelectorAll('.am-swatches').forEach(picker);
   root.querySelectorAll('[data-am-open]').forEach(c => { const p = document.querySelector(c.dataset.amOpen); if (p) opens(c, p); });
 }

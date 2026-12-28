@@ -1,11 +1,14 @@
 ---
 name: apple-motion
-description: Makes a web app look and move like Apple's own software. Springs that can be grabbed and turned round, iOS-style switches and sliders, Control Center capsules, cards that open from where you tap, liquid glass and Apple's soft card shadow, with ready CSS and JavaScript. Use when someone wants an interface to feel like Apple, iOS or iPhone, asks for spring or fluid animation, liquid glass, a better switch, slider, card, sheet or button press, or says an app feels stiff, plain, cheap or laggy.
+description: Makes a web app or website look, feel and move like Apple made it. Full-screen product pages with one big picture, liquid glass menus and controls, Apple's soft card shadow, type and spacing, colour pickers, iOS-style switches and sliders, cards that open from where you tap, and springs that can be grabbed and turned round, with ready CSS and JavaScript. Use when someone wants a page, shop, landing page, app or interface to look or feel like Apple, iOS or iPhone, asks for liquid glass, spring or fluid animation, a better switch, slider, card, sheet, menu or button, or says a site feels stiff, plain, cheap, laggy or AI-made.
 ---
 
-# Apple motion
+# Apple design
 
-Make the interface answer the finger. Every rule below serves that.
+Two jobs: let one thing lead the page, and make the interface answer the finger. Every rule below serves one of them.
+
+**A web page** (shop, landing page, product page, portfolio): read [pages.md](pages.md) first, then use the parts below.
+**An app screen** (settings, lists, a player, a dashboard): the parts below are enough.
 
 ## Start
 
@@ -25,6 +28,8 @@ Make the interface answer the finger. Every rule below serves that.
 | Box with a border | `.am-card` |
 | Card that leads to a page | `data-am-open="#id"` on the card, `.am-panel` with that id, `data-am-close` on its close button |
 | Bar or control floating over a picture | `.am-glass`, then `glass(el)` |
+| Colour or size dropdown on a product page | `.am-stage` with `.am-swatches`, see pages.md |
+| Site menu with a line under it | `.am-bar.am-glass`, floating over the picture |
 
 ## Springs
 
@@ -62,11 +67,14 @@ Two numbers. **Response** is how quick it is, in seconds. **Damping** is how muc
 
 - Only for controls that float over something: a tab bar, player buttons, a menu. Never for whole pages or text cards, and never glass on glass.
 - It needs a picture or colour behind it. On white it looks like nothing.
+- `glass(el)` bends the background at the rim and lights the edge from the upper left. It frosts by itself when there are words on it. Leave the options alone unless something is hard to read; then raise `frost`.
+- Don't add a border, a white inner glow or a second shadow. The rim is already drawn.
 - White icons need a dark enough picture behind them.
 
 ## Before you finish
 
 - Every switch, slider and card works by tap, drag and keyboard, and the old behaviour still happens.
+- Look at it at 1440 wide and at 390 wide. Nothing is cut off, no words sit under a floating bar, and the first screen has one clear thing in it.
 - With reduced motion turned on, things change place at once and nothing slides.
 - In animations you add yourself, move only `transform`, `opacity` and `clip-path`.
 - Say what you changed in a few plain lines.

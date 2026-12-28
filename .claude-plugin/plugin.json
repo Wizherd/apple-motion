@@ -1,8 +1,8 @@
 {
   "name": "apple-motion",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "MIT",
-  "description": "Teaches Claude to make web apps move like Apple's: springs, switches, sliders, liquid glass and soft shadows",
+  "description": "Teaches Claude to make websites and apps look and move like Apple's: full-screen product pages, liquid glass, colour pickers, switches, sliders and springs",
   "author": {
     "name": "Wizherd"
   }

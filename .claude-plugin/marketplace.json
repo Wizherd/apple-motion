@@ -7,10 +7,10 @@
     {
       "name": "apple-motion",
       "source": "./",
-      "description": "Apple-style motion, glass and shadows for anything Claude builds"
+      "description": "Apple-style pages, glass, controls and motion for anything Claude builds"
     }
   ],
   "metadata": {
-    "description": "Apple's motion as a skill for Claude"
+    "description": "Apple's design as a skill for Claude"
   }
 }
