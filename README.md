@@ -19,9 +19,27 @@ Say `y` to add the marketplace and press Enter.
 
 ## Use it
 
+Type the command and say what you want:
+
 ```
 /apple-motion make this app feel like Apple
 ```
+
+Or just ask for it in your own words:
+
+```
+Use the apple-motion skill to make these switches feel like an iPhone's
+```
+
+```
+Use the apple-motion skill to make my cards open from where I tap
+```
+
+```
+Use the apple-motion skill to add liquid glass to the menu bar
+```
+
+It works on the whole app or on one small part.
 
 ![The same app before, after, and with a card opened](pictures/before-after.png)
 
